@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klavvo — Your AI Co-Founder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': {
+                           '50': '#eff6ff',
+                           '100': '#dbeafe',
+                           '200': '#bfdbfe',
+                           '300': '#93c5fd',
+                           '400': '#60a5fa',
+                           '500': '#3b82f6',
+                           '600': '#2563eb',
+                           '700': '#1d4ed8',
+                           '800': '#1e40af',
+                           '900': '#1e3a8a',
+                           '950': '#172554',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --background: #0A0A0A;
+            --text-primary: #E2E8F0;
+            --text-secondary: #94a3b8;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+        html.light {
+            --background: #f8fafc;
+            --text-primary: #020617;
+            --text-secondary: #475569;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, var(--background) 70%);
+        }
+        .dark .dark\:bg-grid-white\/\[0\.05\] {
+             background-image: linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px);
+             background-size: 2rem 2rem;
+        }
+        .light .light\:bg-grid-slate-700\/\[0\.05\] {
+             background-image: linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px);
+             background-size: 2rem 2rem;
+        }
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            background: rgba(59, 130, 246, 0.05);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .chat-bubble {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), 0 0 40px rgba(59, 130, 246, 0.4) inset;
+        }
+        .chat-modal-enter { opacity: 0; transform: scale(0.95) translateY(20px); }
+        .chat-modal-enter-active { opacity: 1; transform: scale(1) translateY(0); transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .chat-modal-leave-active { opacity: 0; transform: scale(0.95) translateY(20px); transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .chat-message-enter { opacity: 0; transform: translateY(20px); }
+        .chat-message-enter-active { opacity: 1; transform: translateY(0); transition: opacity 300ms ease-out, transform 300ms ease-out; }
+        .quick-reply-chip {
+             background: rgba(59, 130, 246, 0.1);
+             border: 1px solid rgba(59, 130, 246, 0.2);
+             transition: all 0.2s ease;
+        }
+        .quick-reply-chip:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.7);
+        }
+        .confetti-piece { position: absolute; width: 10px; height: 20px; background: #ffd700; top: 0; opacity: 0; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .typed-cursor { font-size: 3rem; color: var(--text-secondary); }
+        .form-success { 
+            display: none; 
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Main Content -->
+    <div id="main-content">
+        <!-- Header for Theme Toggle -->
+        <nav class="fixed top-0 left-0 right-0 z-50 p-4 flex justify-end">
+            <button id="theme-toggle" class="p-2 rounded-full bg-primary-500/10 text-primary-500 hover:bg-primary-500/20">
+                <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 5.05A1 1 0 016.465 3.636l.707.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM5 11a1 1 0 100-2H4a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+            </button>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="relative min-h-screen w-full flex items-center justify-center overflow-hidden hero-gradient">
+            <div class="absolute inset-0 dark:bg-grid-white/[0.05] light:bg-grid-slate-700/[0.05]"></div>
+            <div class="relative z-10 text-center px-4">
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-br from-primary-400 to-primary-600 dark:from-white dark:to-slate-400 leading-tight mb-4" id="hero-headline">
+                    <!-- Typed.js will insert text here -->
+                </h1>
+                <p class="max-w-3xl mx-auto text-lg md:text-xl text-slate-600 dark:text-slate-300 mb-8" id="hero-subheadline">
+                    <!-- Typed.js will insert text here -->
+                </p>
+                <button id="hero-cta" class="bg-primary-600 hover:bg-primary-500 text-white font-bold text-lg py-4 px-10 rounded-full transition-transform transform hover:scale-105 shadow-lg shadow-primary-600/30">
+                    Claim Your Spot Now & Change Your Life
+                </button>
+            </div>
+        </header>
+
+        <!-- Main sections -->
+        <main class="py-20 lg:py-32 bg-[var(--background)]">
+            <!-- 3-Step Explainer -->
+            <section id="how-it-works" class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Launch Smarter in 3 Steps</h2>
+                <p class="max-w-2xl mx-auto text-[var(--text-secondary)] mb-12">From a simple idea to a full-funnel campaign in minutes.</p>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Step 1 -->
+                    <div class="feature-card p-8 rounded-2xl text-left">
+                        <div class="text-primary-500 dark:text-primary-400 text-2xl font-bold mb-2">01</div>
+                        <h3 class="text-xl font-semibold mb-2 text-[var(--text-primary)]">Chat with Your AI Mentor</h3>
+                        <p class="text-[var(--text-secondary)]">Describe your goal. Our AI, trained on expert personas, gives you instant, actionable advice.</p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="feature-card p-8 rounded-2xl text-left">
+                        <div class="text-primary-500 dark:text-primary-400 text-2xl font-bold mb-2">02</div>
+                        <h3 class="text-xl font-semibold mb-2 text-[var(--text-primary)]">Generate Your Assets</h3>
+                        <p class="text-[var(--text-secondary)]">Instantly create brand identities, viral content, market research, and full ad campaigns with a single click.</p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="feature-card p-8 rounded-2xl text-left">
+                        <div class="text-primary-500 dark:text-primary-400 text-2xl font-bold mb-2">03</div>
+                        <h3 class="text-xl font-semibold mb-2 text-[var(--text-primary)]">Launch & Analyze</h3>
+                        <p class="text-[var(--text-secondary)]">Deploy your campaigns and track results on a unified dashboard. Klavvo finds growth opportunities for you.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Social Proof -->
+            <section id="social-proof" class="container mx-auto px-6 text-center mt-20 lg:mt-32">
+                 <h2 class="text-3xl md:text-4xl font-bold mb-12">The Unfair Advantage for Founders</h2>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="feature-card p-6 rounded-xl text-left border-2 border-primary-500 shadow-xl shadow-primary-500/20">
+                        <p class="text-slate-800 dark:text-slate-200 font-semibold text-lg mb-4">"I made $5,000 profit in 3 hours from my first client using Klavvo. This isn't a tool—it's a complete business."</p>
+                        <div class="flex items-center">
+                            <img src="https://placehold.co/40x40/1e40af/dbeafe?text=MK" class="rounded-full mr-3" alt="User Avatar">
+                            <div>
+                                <p class="font-semibold text-[var(--text-primary)]">Michael K.</p>
+                                <p class="text-sm text-[var(--text-secondary)]">First-Time Agency Owner</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="feature-card p-6 rounded-xl text-left">
+                        <p class="text-[var(--text-secondary)] mb-4">"The AI market intelligence report was better than what I paid an agency thousands for. Mind-blowing."</p>
+                        <div class="flex items-center">
+                            <img src="https://placehold.co/40x40/1e40af/dbeafe?text=AM" class="rounded-full mr-3" alt="User Avatar">
+                            <div>
+                                <p class="font-semibold text-[var(--text-primary)]">Ahmad Mostafa</p>
+                                <p class="text-sm text-[var(--text-secondary)]">E-commerce Entrepreneur</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="feature-card p-6 rounded-xl text-left">
+                        <p class="text-[var(--text-secondary)] mb-4">"Finally, an all-in-one tool that actually feels intelligent. The AI Co-Founder chat is a game-changer."</p>
+                        <div class="flex items-center">
+                            <img src="https://placehold.co/40x40/1e40af/dbeafe?text=SC" class="rounded-full mr-3" alt="User Avatar">
+                            <div>
+                                <p class="font-semibold text-[var(--text-primary)]">Sarah Chen</p>
+                                <p class="text-sm text-[var(--text-secondary)]">SaaS Creator</p>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+            
+            <!-- Pricing Teaser -->
+            <section id="pricing" class="container mx-auto px-6 mt-20 lg:mt-32">
+                <div class="feature-card rounded-2xl p-8 md:p-12 text-center flex flex-col items-center">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Join as a Founding Member.</h2>
+                    <p class="max-w-2xl text-[var(--text-secondary)] mb-6">Limited Phase 1 access is now open. Join now, lock in founder pricing forever, and get priority access. It costs nothing to save your spot.</p>
+                    <div class="bg-yellow-400/10 border border-yellow-400/30 rounded-lg p-4 mb-8 text-yellow-300">
+                        <span class="font-bold">LIVE EVENT BONUS:</span> Join today and get a free ticket to our live wealth creation event on 10/10. We'll build a profitable business live.
+                    </div>
+                    <button id="pricing-cta" class="bg-primary-600 hover:bg-primary-500 text-white font-bold py-3 px-8 rounded-full transition-transform transform hover:scale-105 shadow-lg shadow-primary-600/30">
+                        Claim Your Founder Spot
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Sticky Footer -->
+    <footer id="sticky-footer" class="sticky bottom-0 z-40 bg-white/80 dark:bg-black/50 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div>
+                <p class="text-sm font-semibold text-[var(--text-primary)]">
+                    <span id="spots-taken">0</span> of 50 Founder Spots Taken
+                </p>
+                <div class="w-40 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mt-1">
+                    <div id="spots-progress-bar" class="bg-green-500 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <p class="text-xs text-[var(--text-secondary)] mt-0.5">
+                    <span id="total-users">0</span> total users have joined Klavvo.
+                </p>
+            </div>
+            <button id="footer-waitlist-cta" class="bg-primary-600 text-white font-semibold py-2 px-5 rounded-full text-sm hover:bg-primary-500 transition">
+                Join Now
+            </button>
+        </div>
+    </footer>
+    
+    <!-- Chat Bubble -->
+    <div id="chat-bubble" class="fixed bottom-24 right-5 z-50 cursor-pointer">
+        <div class="w-16 h-16 bg-gradient-to-br from-primary-600 to-primary-700 rounded-full flex items-center justify-center text-white chat-bubble transition-transform transform hover:scale-110">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2zM7 8H5v2h2V8zm2 0h2v2H9V8zm6 0h-2v2h2V8z" clip-rule="evenodd" /></svg>
+        </div>
+    </div>
+
+    <!-- AI Chat Modal -->
+    <div id="chat-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm chat-modal-enter">
+        <div class="absolute inset-0" id="chat-modal-overlay"></div>
+        <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+            <div class="w-full max-w-2xl h-[80vh] bg-[#121212] rounded-2xl flex flex-col border border-slate-800 shadow-2xl shadow-primary-900/20">
+                <div class="flex-shrink-0 p-4 flex justify-between items-center border-b border-slate-800">
+                    <div class="flex items-center">
+                        <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-400 to-blue-400">Klavvo</span>
+                         <span id="founder-badge" class="hidden ml-3 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full">FOUNDING MEMBER</span>
+                    </div>
+                    <button id="close-chat" class="text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+                </div>
+                 <div class="w-full bg-slate-800 h-1 flex-shrink-0">
+                    <div id="chat-progress" class="bg-primary-600 h-1 rounded-r-full transition-all duration-500" style="width: 10%"></div>
+                </div>
+                <div id="chat-messages" class="flex-grow p-6 space-y-6 overflow-y-auto no-scrollbar"></div>
+                <div id="chat-input-area" class="flex-shrink-0 p-4 border-t border-slate-800">
+                     <div id="quick-replies" class="flex flex-wrap gap-2 mb-3"></div>
+                     <div class="flex items-center bg-slate-800 rounded-lg">
+                        <input type="text" id="chat-input" class="w-full bg-transparent p-3 text-white placeholder-slate-500 focus:outline-none" placeholder="Type your message...">
+                        <button id="chat-send" class="p-3 text-slate-400 hover:text-primary-400 transition"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg></button>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Waitlist Modal -->
+    <div id="waitlist-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm chat-modal-enter">
+        <div class="absolute inset-0" id="waitlist-modal-overlay"></div>
+        <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+             <div class="w-full max-w-md bg-[var(--card-bg)] rounded-2xl p-8 border border-[var(--border-color)] shadow-2xl shadow-primary-900/20">
+                <h2 class="text-2xl font-bold text-center text-[var(--text-primary)] mb-2">Your Future Starts Now</h2>
+                <p class="text-center text-[var(--text-secondary)] mb-6"><span class="font-bold text-[var(--text-primary)]">Before:</span> Guessing and struggling. <br><span class="font-bold text-[var(--text-primary)]">After:</span> Running a profitable AI agency in hours.</p>
+                
+                <!-- Updated Form with proper Formspree integration -->
+                <form id="waitlist-form" action="https://formspree.io/f/xovnzdba" method="POST">
+                    <input type="hidden" name="_subject" value="New Klavvo Waitlist Submission">
+                    <input type="hidden" name="_replyto" value="">
+                    
+                    <div class="mb-4">
+                        <label for="name" class="block text-sm font-medium text-[var(--text-secondary)] mb-1">Your Name</label>
+                        <input type="text" name="name" id="name" required class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div class="mb-4">
+                        <label for="email" class="block text-sm font-medium text-[var(--text-secondary)] mb-1">Your Email</label>
+                        <input type="email" name="email" id="email" required class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div class="mb-6">
+                        <label for="phone" class="block text-sm font-medium text-[var(--text-secondary)] mb-1">Phone Number <span class="text-slate-400 dark:text-slate-500">(Optional)</span></label>
+                        <input type="tel" name="phone" id="phone" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <button type="submit" class="w-full bg-primary-600 hover:bg-primary-500 text-white font-bold py-3 px-4 rounded-lg transition">
+                        Get Instant Access & My Free Ticket
+                    </button>
+                </form>
+                
+                <!-- Success message (initially hidden) -->
+                <div id="form-success" class="form-success">
+                    <p class="text-green-600 dark:text-green-400">Thank you for joining! We've sent your confirmation email.</p>
+                </div>
+                
+                <button id="close-waitlist-modal" class="absolute top-4 right-4 text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-white">&times;</button>
+                <div id="form-status" class="mt-4 text-center"></div>
+             </div>
+        </div>
+    </div>
+
+    <script type="module">
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const heroCta = document.getElementById('hero-cta');
+            const pricingCta = document.getElementById('pricing-cta');
+            const footerWaitlistCta = document.getElementById('footer-waitlist-cta');
+            const waitlistModal = document.getElementById('waitlist-modal');
+            const closeWaitlistModalBtn = document.getElementById('close-waitlist-modal');
+            const waitlistModalOverlay = document.getElementById('waitlist-modal-overlay');
+            const waitlistForm = document.getElementById('waitlist-form');
+            const formStatus = document.getElementById('form-status');
+            const formSuccess = document.getElementById('form-success');
+            
+            const chatBubble = document.getElementById('chat-bubble');
+            const chatModal = document.getElementById('chat-modal');
+            const closeChatBtn = document.getElementById('close-chat');
+            const chatModalOverlay = document.getElementById('chat-modal-overlay');
+
+            // --- Theme Toggle ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+            
+            const applyTheme = (theme) => {
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.documentElement.classList.remove('light');
+                    darkIcon.classList.remove('hidden');
+                    lightIcon.classList.add('hidden');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.add('light');
+                    darkIcon.classList.add('hidden');
+                    lightIcon.classList.remove('hidden');
+                }
+            };
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                applyTheme(savedTheme);
+            } else {
+                applyTheme('dark');
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.contains('dark');
+                const newTheme = isDark ? 'light' : 'dark';
+                localStorage.setItem('theme', newTheme);
+                applyTheme(newTheme);
+            });
+
+            // --- Dynamic Text Animation ---
+            new Typed('#hero-headline', {
+                strings: ['This Is The Opportunity You Were Chosen For.'],
+                typeSpeed: 50,
+                showCursor: true,
+            });
+            new Typed('#hero-subheadline', {
+                strings: ['Transform your life with an all-in-one AI agency. Go from zero to generating thousands in profit, even with no experience. This is your turning point.'],
+                typeSpeed: 20,
+                startDelay: 2500,
+                showCursor: false,
+            });
+
+            // --- Waitlist Modal Logic ---
+            function openWaitlist() {
+                waitlistModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => waitlistModal.classList.add('chat-modal-enter-active'), 10);
+            }
+
+            function closeWaitlist() {
+                waitlistModal.classList.remove('chat-modal-enter-active');
+                document.body.style.overflow = '';
+                setTimeout(() => waitlistModal.classList.add('hidden'), 200);
+            }
+            
+            [heroCta, pricingCta, footerWaitlistCta].forEach(btn => btn.addEventListener('click', openWaitlist));
+            closeWaitlistModalBtn.addEventListener('click', closeWaitlist);
+            waitlistModalOverlay.addEventListener('click', closeWaitlist);
+
+            // --- Form Submission with Formspree AND SheetDB ---
+            waitlistForm.addEventListener("submit", async function(event) {
+                event.preventDefault();
+                const submitButton = waitlistForm.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                formStatus.textContent = 'Submitting...';
+                formStatus.className = 'mt-4 text-center text-primary-500';
+                
+                // Set the replyto field to match the email
+                document.querySelector('input[name="_replyto"]').value = document.getElementById('email').value;
+
+                const formData = new FormData(waitlistForm);
+                
+                try {
+                    // Send to Formspree
+                    const response = await fetch(waitlistForm.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+                    
+                    // Also send to SheetDB
+                    const sheetDBData = {
+                        data: {
+                            name: document.getElementById('name').value,
+                            email: document.getElementById('email').value,
+                            phone: document.getElementById('phone').value || 'Not provided',
+                            timestamp: new Date().toISOString()
+                        }
+                    };
+                    
+                    await fetch('https://sheetdb.io/api/v1/329dhvng0siqu', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(sheetDBData)
+                    });
+                    
+                    if (response.ok) {
+                        // Success
+                        formStatus.textContent = "";
+                        formSuccess.style.display = 'block';
+                        
+                        // Update counters
+                        const spotsTaken = parseInt(document.getElementById('spots-taken').textContent);
+                        if (spotsTaken < 50) {
+                            document.getElementById('spots-taken').textContent = spotsTaken + 1;
+                            document.getElementById('total-users').textContent = parseInt(document.getElementById('total-users').textContent) + 1;
+                            
+                            const progress = Math.min(((spotsTaken + 1) / 50) * 100, 100);
+                            document.getElementById('spots-progress-bar').style.width = `${progress}%`;
+                        }
+                        
+                        // Reset form
+                        waitlistForm.reset();
+                        
+                        // Close modal after delay
+                        setTimeout(() => {
+                            closeWaitlist();
+                            formSuccess.style.display = 'none';
+                        }, 3000);
+                    } else {
+                        // Error
+                        const errorData = await response.json();
+                        if (errorData.errors) {
+                            formStatus.textContent = errorData.errors.map(error => error.message).join(", ");
+                        } else {
+                            formStatus.textContent = "Oops! There was a problem submitting the form";
+                        }
+                        formStatus.className = 'mt-4 text-center text-red-500';
+                    }
+                } catch (error) {
+                    console.error("Form submission error: ", error);
+                    formStatus.textContent = "Oops! There was a problem submitting the form";
+                    formStatus.className = 'mt-4 text-center text-red-500';
+                } finally {
+                    submitButton.disabled = false;
+                }
+            });
+
+            // Initialize spots counter with random values for demo
+            document.getElementById('spots-taken').textContent = Math.floor(Math.random() * 20) + 30;
+            document.getElementById('total-users').textContent = Math.floor(Math.random() * 100) + 150;
+            
+            const progress = (parseInt(document.getElementById('spots-taken').textContent) / 50) * 100;
+            document.getElementById('spots-progress-bar').style.width = `${progress}%`;
+
+            // --- AI Chat Logic ---
+            let chatState = {};
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const chatSendBtn = document.getElementById('chat-send');
+            const quickRepliesContainer = document.getElementById('quick-replies');
+            const chatProgress = document.getElementById('chat-progress');
+
+            const chatScript = {
+                'start': {
+                    bot: "Hey there! I'm Klavvo, your AI Co-Founder. Ready to build something amazing?",
+                    progress: 10,
+                    quickReplies: [
+                        { text: "Let's brainstorm ideas", action: 'brainstorm' },
+                        { text: "Create viral content", action: 'create_content' },
+                        { text: "Show me a roadmap", action: 'show_roadmap' },
+                    ]
+                },
+                'brainstorm': {
+                    bot: "Awesome! What's your big goal in one sentence?",
+                    progress: 30,
+                    input: { placeholder: "e.g., Launch a fitness app for new moms", action: 'generate_roadmap_from_goal' }
+                },
+                'create_content': {
+                    bot: "Great choice. What's your niche? Just one word is enough.",
+                    progress: 30,
+                    input: { placeholder: "e.g., Coffee, AI, Skincare", action: 'generate_hooks' }
+                },
+                'show_roadmap': {
+                    bot: "You got it. What kind of product are you launching?",
+                    progress: 30,
+                    input: { placeholder: "e.g., A SaaS tool, an e-commerce brand", action: 'generate_roadmap' }
+                },
+                'generate_hooks': {
+                    bot: "Perfect. And what's the tone you're going for? (e.g., Witty, professional, inspiring)",
+                    progress: 50,
+                    input: { placeholder: "e.g., Witty", action: 'call_api_hooks' }
+                },
+                'call_api_hooks': {
+                    progress: 70,
+                    apiCall: (state) => callGeminiAPI('viral_hooks', { niche: state.niche, tone: state.tone }),
+                    nextState: 'show_results'
+                },
+                'generate_roadmap': {
+                    bot: "Understood. Who is your target audience?",
+                    progress: 50,
+                    input: { placeholder: "e.g., College students, small business owners", action: 'call_api_roadmap' }
+                },
+                'call_api_roadmap': {
+                    progress: 70,
+                    apiCall: (state) => callGeminiAPI('roadmap', { product_type: state.product_type, audience: state.audience }),
+                    nextState: 'show_results'
+                },
+                'generate_roadmap_from_goal': {
+                    progress: 70,
+                    apiCall: (state) => callGeminiAPI('roadmap', { product_type: state.goal, audience: 'the specified target audience' }),
+                    nextState: 'show_results'
+                },
+                'show_results': {
+                    bot: (state) => `Here are a few ideas to get you started:\n\n<div class="bg-slate-800 border border-slate-700 p-4 rounded-lg text-slate-300">${state.api_result}</div>`,
+                    progress: 90,
+                    quickReplies: [
+                        { text: "This is great!", action: 'claim_credits' },
+                        { text: "Try another idea", action: 'start' },
+                    ]
+                },
+                'claim_credits': {
+                    bot: "Boom — 10 credits added to your account. Founder status unlocked. Try something wild! 😎",
+                    progress: 100,
+                    onEnter: () => {
+                        triggerConfetti();
+                        document.getElementById('founder-badge').classList.remove('hidden');
+                    },
+                    quickReplies: [
+                        { text: "Save results & join", action: 'open_waitlist' },
+                        { text: "Explore missions", action: 'missions' }
+                    ]
+                },
+                'missions': {
+                    bot: "Here are your first missions to earn more credits and badges:<ul class='list-disc list-inside mt-2 text-slate-300'><li>Create 1 more post idea</li><li>Invite 1 friend</li><li>Give us feedback</li></ul>",
+                    progress: 100,
+                    quickReplies: [
+                        { text: "Got it, thanks!", action: 'end' },
+                    ]
+                },
+                'open_waitlist': {
+                    bot: "Let's get you set up. I'll open the waitlist form for you.",
+                    progress: 100,
+                    onEnter: () => {
+                       closeChat();
+                       setTimeout(openWaitlist, 300);
+                    },
+                },
+                'end': {
+                    bot: "You + Klavvo = smarter launches. Feel free to start a new chat anytime!",
+                    progress: 100,
+                }
+            };
+
+            function addMessage(sender, message) {
+                const messageEl = document.createElement('div');
+                messageEl.classList.add('chat-message-enter');
+                const messageContentClass = sender === 'bot' 
+                    ? 'bg-slate-800 text-slate-300 rounded-b-xl rounded-tr-xl' 
+                    : 'bg-primary-600 text-white rounded-b-xl rounded-tl-xl ml-auto';
+
+                messageEl.innerHTML = `<div class="max-w-[85%] ${sender === 'user' ? 'ml-auto' : ''}"><div class="px-4 py-3 ${messageContentClass}">${message.replace(/\n/g, '<br>')}</div></div>`;
+                chatMessages.appendChild(messageEl);
+                setTimeout(() => messageEl.classList.add('chat-message-enter-active'), 10);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function setQuickReplies(replies) {
+                quickRepliesContainer.innerHTML = '';
+                if (!replies) return;
+                replies.forEach(reply => {
+                    const button = document.createElement('button');
+                    button.textContent = reply.text;
+                    button.classList.add('quick-reply-chip', 'px-4', 'py-2', 'rounded-full', 'text-sm', 'font-medium', 'text-slate-200');
+                    button.onclick = () => {
+                        addMessage('user', reply.text);
+                        handleState(reply.action);
+                    };
+                    quickRepliesContainer.appendChild(button);
+                });
+            }
+
+            function setInput(inputConfig) {
+                if (inputConfig) {
+                    chatInput.placeholder = inputConfig.placeholder;
+                    chatInput.dataset.action = inputConfig.action;
+                    chatInput.disabled = false;
+                    chatSendBtn.disabled = false;
+                    chatInput.focus();
+                } else {
+                    chatInput.placeholder = 'Select an option above...';
+                    chatInput.dataset.action = '';
+                    chatInput.disabled = true;
+                    chatSendBtn.disabled = true;
+                }
+            }
+
+            async function handleState(stateName) {
+                const state = chatScript[stateName];
+                if (!state) return;
+                setQuickReplies([]);
+                setInput(null);
+                chatProgress.style.width = `${state.progress}%`;
+                if (state.onEnter) state.onEnter();
+
+                if(state.apiCall) {
+                    addMessage('bot', `<div class="flex items-center gap-2"><div class="w-2 h-2 bg-primary-400 rounded-full animate-pulse"></div><div class="w-2 h-2 bg-primary-400 rounded-full animate-pulse delay-75"></div><div class="w-2 h-2 bg-primary-400 rounded-full animate-pulse delay-150"></div></div>`);
+                    try {
+                        const result = await state.apiCall(chatState);
+                        chatState.api_result = result;
+                        handleState(state.nextState);
+                    } catch (error) {
+                        addMessage('bot', "Oops, something went wrong. Let's try that again.");
+                        handleState('start');
+                    }
+                    return;
+                }
+                const messageText = typeof state.bot === 'function' ? state.bot(chatState) : state.bot;
+                if (messageText) {
+                    setTimeout(() => {
+                        addMessage('bot', messageText);
+                        setQuickReplies(state.quickReplies);
+                        setInput(state.input);
+                    }, 500);
+                } else {
+                    setQuickReplies(state.quickReplies);
+                    setInput(state.input);
+                }
+            }
+            
+            function handleUserInput() {
+                const text = chatInput.value.trim();
+                if (!text) return;
+                const action = chatInput.dataset.action;
+                if (!action) return;
+
+                const lastBotQuestion = chatScript[Object.keys(chatScript).find(key => chatScript[key].input?.action === action)];
+                if(lastBotQuestion.bot.includes('niche')) chatState.niche = text;
+                if(lastBotQuestion.bot.includes('tone')) chatState.tone = text;
+                if(lastBotQuestion.bot.includes('product')) chatState.product_type = text;
+                if(lastBotQuestion.bot.includes('audience')) chatState.audience = text;
+                if(lastBotQuestion.bot.includes('goal')) chatState.goal = text;
+
+                addMessage('user', text);
+                chatInput.value = '';
+                handleState(action);
+            }
+
+            function resetChat() {
+                chatMessages.innerHTML = '';
+                chatState = {};
+                document.getElementById('founder-badge').classList.add('hidden');
+                handleState('start');
+            }
+
+            function callGeminiAPI(type, inputs) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        let response = '';
+                        if (type === 'viral_hooks') {
+                            response = `1. The one ${inputs.niche} mistake you're making.\n2. Unpopular opinion: Why most ${inputs.niche} advice is wrong.\n3. My secret weapon for mastering ${inputs.niche}.`;
+                        } else if (type === 'roadmap') {
+                            response = `**Day 1:** Define Core Value Prop.\n**Day 2:** Create Landing Page & Waitlist.\n**Day 3-5:** Engage in online communities.\n**Day 6-7:** Launch to waitlist.`
+                        } else {
+                            response = "Here is a brilliant idea generated for you!";
+                        }
+                        resolve(response);
+                    }, 1500);
+                });
+            }
+
+            function triggerConfetti() {
+                const confettiContainer = document.getElementById('confetti-container');
+                for (let i = 0; i < 100; i++) createConfettiPiece(confettiContainer);
+            }
+
+            function createConfettiPiece(container) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                const colors = ['#60a5fa', '#3b82f6', '#f59e0b', '#facc15'];
+                el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.transform = `rotate(${Math.random() * 360}deg)`;
+                container.appendChild(el);
+                el.animate([{ top: '-10%', opacity: 1 }, { top: '110%', opacity: 0 }], { duration: Math.random() * 3000 + 3000, easing: 'ease-out', delay: Math.random() * 2000 });
+                setTimeout(() => el.remove(), 5000);
+            }
+            
+            chatSendBtn.addEventListener('click', handleUserInput);
+            chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleUserInput(); });
+            
+            function openChat() {
+                chatModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => chatModal.classList.add('chat-modal-enter-active'), 10);
+            }
+            function closeChat() {
+                chatModal.classList.remove('chat-modal-enter-active');
+                document.body.style.overflow = '';
+                setTimeout(() => chatModal.classList.add('hidden'), 200);
+            }
+            chatBubble.addEventListener('click', () => {
+                openChat();
+                resetChat();
+            });
+            closeChatBtn.addEventListener('click', closeChat);
+            chatModalOverlay.addEventListener('click', closeChat);
+
+            if (!sessionStorage.getItem('klavvoChatOpened')) {
+                setTimeout(() => {
+                    openChat();
+                    resetChat();
+                    sessionStorage.setItem('klavvoChatOpened', 'true');
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
